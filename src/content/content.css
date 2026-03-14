@@ -1,0 +1,5 @@
+/* Content Script CSS 入口
+   由 manifest 的 content_scripts.css 字段引用
+   实际样式在 src/styles/content.css 中定义
+*/
+@import '../styles/content.css';
