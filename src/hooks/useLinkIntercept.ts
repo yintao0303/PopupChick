@@ -24,7 +24,7 @@ export function useLinkIntercept(enabled: boolean) {
     // 监听配置变化
     const unsubscribe = onStorageChange((changes) => {
       if (cachedConfig) {
-        cachedConfig = { ...cachedConfig, ...changes }
+        cachedConfig = { ...cachedConfig, ...changes } as StorageData
       }
     })
 
@@ -69,27 +69,45 @@ export function useLinkIntercept(enabled: boolean) {
       e.preventDefault()
       e.stopImmediatePropagation()
 
-      // 根据 sizeMode 计算尺寸
-      const isMobileMode = cachedConfig.sizeMode === 'mobile'
-      const padding = 40 // 上下间距
-      const maxHeight = window.innerHeight - padding
-      
+      // 优先使用上次保存的尺寸和位置
       let w: number
       let h: number
-      
-      if (isMobileMode) {
-        // 手机模式：9:16 比例，高度为视口高度 - 间距
-        h = maxHeight
-        w = Math.round((h * 9) / 16)
-      } else {
-        // PC 模式：16:9 比例，高度为视口高度 - 间距
-        h = maxHeight
-        w = Math.round((h * 16) / 9)
-      }
+      let px: number
+      let py: number
 
-      // 居中显示
-      const px = Math.round((window.innerWidth - w) / 2)
-      const py = Math.round((window.innerHeight - h) / 2)
+      if (cachedConfig.lastWidth && cachedConfig.lastHeight) {
+        // 使用上次保存的尺寸
+        w = cachedConfig.lastWidth
+        h = cachedConfig.lastHeight
+        
+        // 使用上次保存的位置，如果没有则居中
+        if (cachedConfig.lastX !== null && cachedConfig.lastY !== null) {
+          px = cachedConfig.lastX
+          py = cachedConfig.lastY
+        } else {
+          px = Math.round((window.innerWidth - w) / 2)
+          py = Math.round((window.innerHeight - h) / 2)
+        }
+      } else {
+        // 没有保存的尺寸，根据 sizeMode 计算默认尺寸
+        const isMobileMode = cachedConfig.sizeMode === 'mobile'
+        const padding = 40 // 上下间距
+        const maxHeight = window.innerHeight - padding
+        
+        if (isMobileMode) {
+          // 手机模式：9:16 比例，高度为视口高度 - 间距
+          h = maxHeight
+          w = Math.round((h * 9) / 16)
+        } else {
+          // PC 模式：16:9 比例，高度为视口高度 - 间距
+          h = maxHeight
+          w = Math.round((h * 16) / 9)
+        }
+
+        // 居中显示
+        px = Math.round((window.innerWidth - w) / 2)
+        py = Math.round((window.innerHeight - h) / 2)
+      }
 
       open(href, { x: px, y: py, width: w, height: h })
     }

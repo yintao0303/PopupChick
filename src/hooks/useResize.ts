@@ -70,9 +70,9 @@ export function useResize(options: UseResizeOptions = {}) {
         iframeRef.current.style.pointerEvents = ''
       }
 
-      // 持久化新尺寸
-      const { width: w, height: h } = usePopupStore.getState()
-      void setStorageData({ lastWidth: w, lastHeight: h })
+      // 持久化新尺寸和位置
+      const { x: px, y: py, width: w, height: h } = usePopupStore.getState()
+      void setStorageData({ lastX: px, lastY: py, lastWidth: w, lastHeight: h })
     }
 
     document.addEventListener('mousemove', onMouseMove)
